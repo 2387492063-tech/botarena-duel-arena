@@ -17,6 +17,7 @@ import { createRequire } from "node:module";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -60,7 +61,7 @@ function copyTree(src, dst) {
   }
 }
 
-function buildDossier() {
+function dossierSummary() {
   const showcase = E.runDuel("42", "taktik", "sprint");
   const replayCheck = E.runDuel("42", "taktik", "sprint");
   const board = E.leaderboard("arena", 10);
@@ -137,12 +138,25 @@ function buildDossier() {
   };
 }
 
+// The scorer's own caps (reference/gate.json), as in the kit starter.
+const caps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
+
 function build(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   copyTree(path.join(here, "game"), path.join(outDir, "game"));
   copyTree(path.join(here, "screenshots"), path.join(outDir, "screenshots"));
+  // dossier.json is written by the vendored make.fun library so the gate's
+  // rebuild matches byte for byte. dossierSummary() above documents the
+  // entry for humans; the library derives the scored dossier from the tree.
+  void dossierSummary;
   const dossierPath = path.join(outDir, "dossier.json");
-  fs.writeFileSync(dossierPath, JSON.stringify(buildDossier(), null, 2) + "\n");
+  fs.writeFileSync(dossierPath, buildDossier(outDir, caps));
   fs.chmodSync(dossierPath, 0o644);
   console.log("BotArena built into " + outDir);
   console.log("  game/index.html (+ engine.js), screenshots/, dossier.json");
@@ -211,7 +225,7 @@ function main(argv) {
     return;
   }
   if (cmd === undefined || cmd === "--out") {
-    build(arg(argv, "out", "/output"));
+    build(arg(argv, "out", process.env.MAKEFUN_OUTPUT_DIR ?? "/output"));
     return;
   }
   console.error("Unknown command: " + cmd + "\n");
