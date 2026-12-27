@@ -1,0 +1,437 @@
+{
+  "title": "BotArena: a replayable duel arena for autonomous bots",
+  "summary": "Static browser app where autonomous bot strategies duel in sealed-bid delivery-order auctions: 30 orders, 24 capacity, cost 3/unit, lowest valid bid wins, seats swapped for leg 2. Deterministic seeds, full per-order logs with reasons, replay, round-robin leaderboard and version comparison on identical tasks.",
+  "howToOpen": "Open game/index.html in desktop Chrome. No build step, no network.",
+  "screens": [
+    "Arena / live duel: pick bot A, bot B and a seed; play, pause, step forward and back order by order with bids, winner, capacity and running score visible.",
+    "Replay: open any finished duel from its seed, step through every order, read why each order was won or lost; seed and short log hash shown.",
+    "Leaderboard: round-robin of all built-in bots (each pair, both seat orders) with wins, draws, losses, league points (3/1/0) and average score.",
+    "Version comparison: version X vs version Y against the same three opponents on the same seeds, with the score difference and every order whose result changed.",
+    "Developer page: the bot interface (bid(state) -> integer bid or null), how to add a bot, JSON export and import of a full duel log."
+  ],
+  "rules": {
+    "ordersPerDuel": 30,
+    "orderSize": "1..5 capacity units",
+    "priceCeiling": "8..28 points",
+    "startCapacity": 24,
+    "costPerUnit": 3,
+    "validBid": "integer, above cost, at most the ceiling, enough capacity left",
+    "winner": "lowest valid bid; equal bids decided by fixed seat priority",
+    "profit": "winner earns bid - cost and spends the capacity",
+    "legs": "the same 30 orders are played twice with seats swapped; higher total wins, equal totals draw"
+  },
+  "bots": [
+    {
+      "id": "sprint",
+      "name": "Sprint v1",
+      "tagline": "Bids low to win volume: takes almost every order at a thin margin.",
+      "leaderboard": true
+    },
+    {
+      "id": "marge",
+      "name": "Marge v1",
+      "tagline": "Bids for margin: only plays when the headroom is fat, and keeps most of it.",
+      "leaderboard": true
+    },
+    {
+      "id": "taktik",
+      "name": "Taktik v2",
+      "tagline": "Adapts to remaining capacity and orders left: spends capacity where it earns most.",
+      "leaderboard": true
+    },
+    {
+      "id": "taktik-v1",
+      "name": "Taktik v1",
+      "tagline": "Earlier Taktik: fixed margin, ignores scarcity. Kept for version comparison.",
+      "leaderboard": false
+    },
+    {
+      "id": "zufall-fix",
+      "name": "Zufall-fix v1",
+      "tagline": "Seeded pseudo-random: same seed, same bids — chaos you can replay.",
+      "leaderboard": true
+    },
+    {
+      "id": "sniper",
+      "name": "Sniper v1",
+      "tagline": "Waits for small orders with a high ceiling, then undercuts hard.",
+      "leaderboard": true
+    },
+    {
+      "id": "sparfuchs",
+      "name": "Sparfuchs v1",
+      "tagline": "Frugal fox: hoards capacity for the best value-per-unit orders.",
+      "leaderboard": true
+    }
+  ],
+  "determinism": {
+    "statement": "Same seed and same two bots always produce exactly the same duel log.",
+    "showcaseSeed": "42",
+    "showcaseBots": [
+      "taktik",
+      "sprint"
+    ],
+    "showcaseTotals": {
+      "taktik": 76,
+      "sprint": 126
+    },
+    "showcaseWinner": "sprint",
+    "logHash": "0cd62f1ad6461",
+    "shortHash": "0cd62f1a",
+    "rerunHashMatches": true
+  },
+  "leaderboardSample": {
+    "baseSeed": "arena",
+    "duelsPerPair": 10,
+    "rows": [
+      {
+        "id": "sniper",
+        "name": "Sniper v1",
+        "played": 50,
+        "wins": 46,
+        "draws": 1,
+        "losses": 3,
+        "points": 139,
+        "scoreFor": 4789,
+        "scoreAgainst": 3101,
+        "avgScore": 95.78,
+        "winRate": 92
+      },
+      {
+        "id": "sparfuchs",
+        "name": "Sparfuchs v1",
+        "played": 50,
+        "wins": 41,
+        "draws": 1,
+        "losses": 8,
+        "points": 124,
+        "scoreFor": 6205,
+        "scoreAgainst": 4064,
+        "avgScore": 124.1,
+        "winRate": 82
+      },
+      {
+        "id": "taktik",
+        "name": "Taktik v2",
+        "played": 50,
+        "wins": 26,
+        "draws": 0,
+        "losses": 24,
+        "points": 78,
+        "scoreFor": 5362,
+        "scoreAgainst": 4801,
+        "avgScore": 107.24,
+        "winRate": 52
+      },
+      {
+        "id": "marge",
+        "name": "Marge v1",
+        "played": 50,
+        "wins": 25,
+        "draws": 0,
+        "losses": 25,
+        "points": 75,
+        "scoreFor": 5908,
+        "scoreAgainst": 5397,
+        "avgScore": 118.16,
+        "winRate": 50
+      },
+      {
+        "id": "sprint",
+        "name": "Sprint v1",
+        "played": 50,
+        "wins": 8,
+        "draws": 0,
+        "losses": 42,
+        "points": 24,
+        "scoreFor": 3438,
+        "scoreAgainst": 5345,
+        "avgScore": 68.76,
+        "winRate": 16
+      },
+      {
+        "id": "zufall-fix",
+        "name": "Zufall-fix v1",
+        "played": 50,
+        "wins": 3,
+        "draws": 0,
+        "losses": 47,
+        "points": 9,
+        "scoreFor": 2897,
+        "scoreAgainst": 5891,
+        "avgScore": 57.94,
+        "winRate": 6
+      }
+    ]
+  },
+  "versionComparisonSample": {
+    "x": {
+      "id": "taktik-v1",
+      "perOpponent": [
+        {
+          "opponent": "sprint",
+          "scoreFor": 323,
+          "scoreAgainst": 387,
+          "diff": -64
+        },
+        {
+          "opponent": "marge",
+          "scoreFor": 354,
+          "scoreAgainst": 900,
+          "diff": -546
+        },
+        {
+          "opponent": "zufall-fix",
+          "scoreFor": 393,
+          "scoreAgainst": 437,
+          "diff": -44
+        }
+      ],
+      "totalFor": 1070,
+      "totalAgainst": 1724,
+      "diff": -654,
+      "wins": 4,
+      "draws": 0,
+      "losses": 11
+    },
+    "y": {
+      "id": "taktik",
+      "perOpponent": [
+        {
+          "opponent": "sprint",
+          "scoreFor": 730,
+          "scoreAgainst": 344,
+          "diff": 386
+        },
+        {
+          "opponent": "marge",
+          "scoreFor": 660,
+          "scoreAgainst": 630,
+          "diff": 30
+        },
+        {
+          "opponent": "zufall-fix",
+          "scoreFor": 672,
+          "scoreAgainst": 398,
+          "diff": 274
+        }
+      ],
+      "totalFor": 2062,
+      "totalAgainst": 1372,
+      "diff": 690,
+      "wins": 13,
+      "draws": 0,
+      "losses": 2
+    },
+    "opponents": [
+      "sprint",
+      "marge",
+      "zufall-fix"
+    ],
+    "seeds": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "scoreDelta": 1344,
+    "changedOrderCount": 394,
+    "changedOrdersPreview": [
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 0,
+        "size": 4,
+        "ceiling": 13,
+        "x": {
+          "bid": 13,
+          "outcome": "challenger",
+          "profit": 1
+        },
+        "y": {
+          "bid": null,
+          "outcome": "none",
+          "profit": 0
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 4,
+        "size": 4,
+        "ceiling": 19,
+        "x": {
+          "bid": 15,
+          "outcome": "challenger",
+          "profit": 3
+        },
+        "y": {
+          "bid": null,
+          "outcome": "opponent",
+          "profit": 0
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 6,
+        "size": 4,
+        "ceiling": 17,
+        "x": {
+          "bid": 14,
+          "outcome": "challenger",
+          "profit": 2
+        },
+        "y": {
+          "bid": null,
+          "outcome": "none",
+          "profit": 0
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 10,
+        "size": 2,
+        "ceiling": 18,
+        "x": {
+          "bid": 11,
+          "outcome": "opponent",
+          "profit": 0
+        },
+        "y": {
+          "bid": 13,
+          "outcome": "challenger",
+          "profit": 7
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 11,
+        "size": 1,
+        "ceiling": 19,
+        "x": {
+          "bid": 10,
+          "outcome": "opponent",
+          "profit": 0
+        },
+        "y": {
+          "bid": 12,
+          "outcome": "challenger",
+          "profit": 9
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 12,
+        "size": 5,
+        "ceiling": 24,
+        "x": {
+          "bid": 19,
+          "outcome": "challenger",
+          "profit": 4
+        },
+        "y": {
+          "bid": null,
+          "outcome": "none",
+          "profit": 0
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 13,
+        "size": 2,
+        "ceiling": 23,
+        "x": {
+          "bid": 14,
+          "outcome": "challenger",
+          "profit": 8
+        },
+        "y": {
+          "bid": 15,
+          "outcome": "challenger",
+          "profit": 9
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 14,
+        "size": 4,
+        "ceiling": 22,
+        "x": {
+          "bid": 17,
+          "outcome": "challenger",
+          "profit": 5
+        },
+        "y": {
+          "bid": 18,
+          "outcome": "challenger",
+          "profit": 6
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 15,
+        "size": 3,
+        "ceiling": 25,
+        "x": {
+          "bid": null,
+          "outcome": "none",
+          "profit": 0
+        },
+        "y": {
+          "bid": 18,
+          "outcome": "challenger",
+          "profit": 9
+        }
+      },
+      {
+        "opponent": "sprint",
+        "seed": "1",
+        "leg": 1,
+        "index": 17,
+        "size": 1,
+        "ceiling": 28,
+        "x": {
+          "bid": 14,
+          "outcome": "opponent",
+          "profit": 0
+        },
+        "y": {
+          "bid": 17,
+          "outcome": "challenger",
+          "profit": 14
+        }
+      }
+    ]
+  },
+  "screenshots": [
+    "screenshots/01-live-duel.png",
+    "screenshots/02-replay.png",
+    "screenshots/03-leaderboard.png",
+    "screenshots/04-version-comparison.png"
+  ],
+  "files": [
+    "game/index.html — the app (all five screens)",
+    "game/engine.js — rules, bots, determinism; shared by app, CLI and tests",
+    "main.ts — this entrypoint: builds /output and provides the CLI",
+    "test/selftest.mjs — deterministic self-tests",
+    "README.md — how to open, bot interface, how to add a bot",
+    "LICENSE — MIT"
+  ]
+}
